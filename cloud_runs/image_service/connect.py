@@ -5,7 +5,7 @@ import sqlalchemy
 
 def connect() -> sqlalchemy.engine.base.Engine:
     os.environ['DB_USER'] =  'postgres'
-    os.environ['DB_PASSWORD'] =  'postgres'
+    os.environ['DB_PASS'] =  'postgres'
     os.environ['DB_NAME'] =  'images'
     os.environ['INSTANCE_HOST'] =  '10.0.2.4'
     db_user = os.environ["DB_USER"]  # e.g. 'my-database-user'
@@ -32,7 +32,7 @@ def connect() -> sqlalchemy.engine.base.Engine:
 
 def connect_replica() -> sqlalchemy.engine.base.Engine:
     os.environ['DB_USER'] =  'postgres'
-    os.environ['DB_PASSWORD'] =  'postgres'
+    os.environ['DB_PASS'] =  'postgres'
     os.environ['DB_NAME'] =  'images'
     os.environ['INSTANCE_HOST'] =  '10.0.2.6'
     db_user = os.environ["DB_USER"]  # e.g. 'my-database-user'
