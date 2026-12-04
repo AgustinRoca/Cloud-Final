@@ -368,3 +368,7 @@ sketch
 # End of https://www.toptal.com/developers/gitignore/api/webstorm,intellij,react,python,jupyternotebooks
 # dlib face landmark model, downloaded by the Dockerfile
 shape_predictor_68_face_landmarks.dat
+
+### Project ###
+# CUDA test binary built from src/stylegan2/test_nvcc.cu
+gpu_mig/original_code/api/test_nvcc
