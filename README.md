@@ -34,7 +34,7 @@ Terraform, hecha en grupo con Lucía Torrusio ([@luciatorrusio](https://github.c
 ## Requisitos
 
 - Python 3 (los Dockerfile usan `python:3.6` para `gpu_service` y `python:3` para el resto)
-- Node.js 16 (las dependencias de Vue CLI 4 no aceptan versiones más nuevas) y Yarn 1 para la webapp
+- Node.js 16 (las dependencias de Vue CLI 5 no aceptan versiones más nuevas) y Yarn 1 para la webapp
 - Docker y la CLI `gcloud` para desplegar
 - Para `original_code`: GPU NVIDIA con CUDA 10.0 y cuDNN 7.4 (ver
   [su README](gpu_mig/original_code/api/README.md))
