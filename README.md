@@ -7,7 +7,8 @@ caras con StyleGAN2 (mi proyecto final de la carrera).
 - `cloud_runs/`: los servicios en Cloud Run (`image_service` con Cloud SQL y `gpu_service`) y la definición del API
   Gateway (`api.yaml`).
 - `gpu_mig/`: el código que corre en el grupo de instancias con GPU (`original_code`) y una versión de prueba sin GPU
-  (`cpu_mock`).
+  (`cpu_mock`). El modelo de landmarks de dlib (`shape_predictor_68_face_landmarks.dat`) no está en el repo: el
+  Dockerfile lo descarga de [dlib.net](http://dlib.net/files/shape_predictor_68_face_landmarks.dat.bz2).
 
 La infraestructura en Terraform está en [Cloud-Terraform](https://github.com/AgustinRoca/Cloud-Terraform). Lo que sigue
 es el README original del proyecto de la aplicación, con la configuración del servidor de ITBA.
