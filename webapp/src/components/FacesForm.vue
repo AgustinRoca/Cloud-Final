@@ -44,7 +44,7 @@
                 let formData = new FormData();
                 formData.append('amount', this.amount)
                 axios({
-                    url: 'https://api.innocenceproject.xyz/faces',
+                    url: process.env.VUE_APP_API_URL + '/faces',
                     method: 'post',
                     data: formData,
                     headers: { "Content-Type": "multipart/form-data" },

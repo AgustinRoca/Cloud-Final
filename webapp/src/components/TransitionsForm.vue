@@ -76,7 +76,7 @@
                 formData.append('id2', this.id2)
                 formData.append('amount', this.amount)
                 axios({
-                    url: 'https://api.innocenceproject.xyz/transition',
+                    url: process.env.VUE_APP_API_URL + '/transition',
                     method: 'post',
                     data: formData,
                     headers: { "Content-Type": "multipart/form-data" },

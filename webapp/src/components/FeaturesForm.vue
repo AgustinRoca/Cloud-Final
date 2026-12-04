@@ -289,7 +289,7 @@
                 formData.append('yawAmount', this.yawAmount)
 
                 axios({
-                    url: 'https://api.innocenceproject.xyz/features',
+                    url: process.env.VUE_APP_API_URL + '/features',
                     method: 'post',
                     data: formData,
                     headers: { "Content-Type": "multipart/form-data" },

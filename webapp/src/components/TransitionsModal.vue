@@ -58,7 +58,7 @@ export default {
             let formData = new FormData();
             formData.append('img', this.imgs_bytes[this.img_index - 1])
             axios({
-                url: 'https://api.innocenceproject.xyz/save',
+                url: process.env.VUE_APP_API_URL + '/save',
                 method: 'post',
                 data: formData,
                 headers: { "Content-Type": "multipart/form-data" },

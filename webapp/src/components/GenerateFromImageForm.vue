@@ -60,7 +60,7 @@
 
                     formData.append('file', reader.result.split(",")[1])
                     axios({
-                        url: 'https://api.innocenceproject.xyz/latentspace',
+                        url: process.env.VUE_APP_API_URL + '/latentspace',
                         method: 'post',
                         data: formData,
                         headers: { "Content-Type": "multipart/form-data" },

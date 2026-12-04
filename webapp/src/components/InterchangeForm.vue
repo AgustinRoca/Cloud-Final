@@ -64,7 +64,7 @@
                 formData.append('id1', this.id1)
                 formData.append('id2', this.id2)
                 axios({
-                    url: 'https://api.innocenceproject.xyz/interchange',
+                    url: process.env.VUE_APP_API_URL + '/interchange',
                     method: 'post',
                     data: formData,
                     headers: { "Content-Type": "multipart/form-data" },

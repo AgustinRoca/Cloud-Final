@@ -372,3 +372,5 @@ shape_predictor_68_face_landmarks.dat
 ### Project ###
 # CUDA test binary built from src/stylegan2/test_nvcc.cu
 gpu_mig/original_code/api/test_nvcc
+# Public webapp settings (no secrets)
+!webapp/.env

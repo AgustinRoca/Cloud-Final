@@ -60,7 +60,7 @@
         methods : {
             submit(){
                 axios({
-                    url: 'https://api.innocenceproject.xyz/faces?id1='+this.id1+'&id2='+this.id2,
+                    url: process.env.VUE_APP_API_URL + '/faces?id1='+this.id1+'&id2='+this.id2,
                     method: 'get',
                 }).then((response) => {
                     console.log(response)
