@@ -1,4 +1,25 @@
-# Thesis - Face generator app 2021S2
+# Cloud-Final
+
+Trabajo final de Cloud Computing (ITBA, primer cuatrimestre de 2022): llevar a Google Cloud la aplicación web que genera
+caras con StyleGAN2 (mi proyecto final de la carrera).
+
+- `webapp/`: la aplicación web en Vue.
+- `cloud_runs/`: los servicios en Cloud Run (`image_service` con Cloud SQL y `gpu_service`) y la definición del API
+  Gateway (`api.yaml`).
+- `gpu_mig/`: el código que corre en el grupo de instancias con GPU (`original_code`) y una versión de prueba sin GPU
+  (`cpu_mock`).
+
+La infraestructura en Terraform está en [Cloud-Terraform](https://github.com/AgustinRoca/Cloud-Terraform). Lo que sigue
+es el README original del proyecto de la aplicación, con la configuración del servidor de ITBA.
+
+## Licencia
+
+El código propio está bajo la [licencia MIT](LICENSE). El código de StyleGAN2 en `gpu_mig/original_code/api/dnnlib` es de
+NVIDIA, bajo una licencia de uso no comercial.
+
+---
+
+## Face generator app (README original)
 Face generator project using StyleGAN2. This is a continuation of another project that already
 implements an API and Webapp to generate random faces using StyleGAN2.
 This particular project aims to find directions in the latent space of the StyleGAN2 network
