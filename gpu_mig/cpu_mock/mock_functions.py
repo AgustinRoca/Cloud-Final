@@ -34,7 +34,7 @@ def generate_transition(db, id1, id2, amount):
     img, zetas = generate_random_faces(amount - 1)
     for i,z in zip(img,zetas):
         imgs_bytes.append(i)
-        imgs_bytes.append(z)
+        zs.append(z)
     imgs_bytes.append(img2)
     zs.append(0)
     sleep(3)
