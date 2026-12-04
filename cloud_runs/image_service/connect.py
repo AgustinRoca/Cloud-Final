@@ -4,14 +4,10 @@ import sqlalchemy
 
 
 def connect() -> sqlalchemy.engine.base.Engine:
-    os.environ['DB_USER'] =  'postgres'
-    os.environ['DB_PASS'] =  'postgres'
-    os.environ['DB_NAME'] =  'images'
-    os.environ['INSTANCE_HOST'] =  '10.0.2.4'
-    db_user = os.environ["DB_USER"]  # e.g. 'my-database-user'
+    db_user = os.environ.get("DB_USER", "postgres")  # e.g. 'my-database-user'
     db_pass = os.environ["DB_PASS"]  # e.g. 'my-database-password'
-    db_name = os.environ["DB_NAME"]  # e.g. 'my-database'
-    db_host = os.environ["INSTANCE_HOST"]
+    db_name = os.environ.get("DB_NAME", "images")  # e.g. 'my-database'
+    db_host = os.environ.get("INSTANCE_HOST", "10.0.2.4")
     db_port = 5432
 
     pool = sqlalchemy.create_engine(
@@ -31,14 +27,10 @@ def connect() -> sqlalchemy.engine.base.Engine:
     return pool
 
 def connect_replica() -> sqlalchemy.engine.base.Engine:
-    os.environ['DB_USER'] =  'postgres'
-    os.environ['DB_PASS'] =  'postgres'
-    os.environ['DB_NAME'] =  'images'
-    os.environ['INSTANCE_HOST'] =  '10.0.2.6'
-    db_user = os.environ["DB_USER"]  # e.g. 'my-database-user'
+    db_user = os.environ.get("DB_USER", "postgres")  # e.g. 'my-database-user'
     db_pass = os.environ["DB_PASS"]  # e.g. 'my-database-password'
-    db_name = os.environ["DB_NAME"]  # e.g. 'my-database'
-    db_host = os.environ["INSTANCE_HOST"]
+    db_name = os.environ.get("DB_NAME", "images")  # e.g. 'my-database'
+    db_host = os.environ.get("REPLICA_HOST", "10.0.2.6")
     db_port = 5432
 
     pool = sqlalchemy.create_engine(
