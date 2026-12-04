@@ -3,124 +3,93 @@
 Trabajo final de Cloud Computing (ITBA, primer cuatrimestre de 2022): llevar a Google Cloud la aplicación web que genera
 caras con StyleGAN2 (mi proyecto final de la carrera).
 
-- `webapp/`: la aplicación web en Vue.
-- `cloud_runs/`: los servicios en Cloud Run (`image_service` con Cloud SQL y `gpu_service`) y la definición del API
-  Gateway (`api.yaml`).
-- `gpu_mig/`: el código que corre en el grupo de instancias con GPU (`original_code`) y una versión de prueba sin GPU
-  (`cpu_mock`). El modelo de landmarks de dlib (`shape_predictor_68_face_landmarks.dat`) no está en el repo: el
-  Dockerfile lo descarga de [dlib.net](http://dlib.net/files/shape_predictor_68_face_landmarks.dat.bz2).
+El código de este repositorio es de Agustín Roca ([@AgustinRoca](https://github.com/AgustinRoca)). La infraestructura en
+Terraform, hecha en grupo con Lucía Torrusio ([@luciatorrusio](https://github.com/luciatorrusio)), Luciana Diaz Kralj
+([@lulydk](https://github.com/lulydk)) y Nicolás Britos ([@nicobritos](https://github.com/nicobritos)), está en
+[Cloud-Terraform](https://github.com/AgustinRoca/Cloud-Terraform).
 
-La infraestructura en Terraform está en [Cloud-Terraform](https://github.com/AgustinRoca/Cloud-Terraform). Lo que sigue
-es el README original del proyecto de la aplicación, con la configuración del servidor de ITBA.
+**Estado:** trabajo práctico terminado, sin mantenimiento. Estaba desplegado en el proyecto de GCP
+`innocenceprojectcloud`, cuyos nombres siguen fijos en el código.
+
+## Arquitectura
+
+1. La webapp (Vue) llama al API Gateway (`cloud_runs/api.yaml`), que redirige a dos servicios en Cloud Run.
+2. `image_service` lee y guarda imágenes en Cloud SQL (PostgreSQL, primaria más réplica de lectura).
+3. `gpu_service` publica cada pedido en el tópico Pub/Sub `task` y espera la respuesta en la suscripción
+   `task_response-sub`.
+4. Las instancias del grupo con GPU consumen `task-sub`, generan las imágenes y publican el resultado en
+   `task_response`.
+
+## Estructura
+
+| Carpeta | Contenido |
+| --- | --- |
+| `webapp/` | Aplicación web en Vue 3 + Vuetify 3 (beta) |
+| `cloud_runs/api.yaml` | Definición OpenAPI 2.0 del API Gateway |
+| `cloud_runs/image_service/` | Servicio Flask de imágenes sobre Cloud SQL |
+| `cloud_runs/gpu_service/` | Servicio Flask que encola pedidos en Pub/Sub |
+| `gpu_mig/original_code/` | API original con StyleGAN2 (TensorFlow 1.14, CUDA 10.0) que corre en las instancias con GPU |
+| `gpu_mig/cpu_mock/` | Versión de prueba sin GPU: responde con las imágenes de `input_images/` |
+
+## Requisitos
+
+- Python 3 (los Dockerfile usan `python:3.6` para `gpu_service` y `python:3` para el resto)
+- Node.js 18 y Yarn 1 para la webapp
+- Docker y la CLI `gcloud` para desplegar
+- Para `original_code`: GPU NVIDIA con CUDA 10.0 y cuDNN 7.4 (ver
+  [su README](gpu_mig/original_code/api/README.md))
+- El modelo de landmarks de dlib (`shape_predictor_68_face_landmarks.dat`, 100 MB) no está en el repo: el Dockerfile de
+  `original_code` lo descarga de [dlib.net](http://dlib.net/files/shape_predictor_68_face_landmarks.dat.bz2)
+
+## Configuración
+
+`image_service` y `cpu_mock` leen la base de datos de variables de entorno:
+
+| Variable | Valor por defecto |
+| --- | --- |
+| `DB_PASS` | (obligatoria) |
+| `DB_USER` | `postgres` |
+| `DB_NAME` | `images` |
+| `INSTANCE_HOST` | `10.0.2.4` (primaria) |
+| `REPLICA_HOST` | `10.0.2.6` (réplica de lectura) |
+
+Los nombres del proyecto de GCP y de los tópicos de Pub/Sub están fijos en `cloud_runs/gpu_service/main.py` y
+`gpu_mig/cpu_mock/compute_engine_poll.py`. La URL del API que usa la webapp está en `webapp/.env`
+(`VUE_APP_API_URL`).
+
+## Uso
+
+Webapp:
+
+```bash
+cd webapp
+yarn install --frozen-lockfile
+yarn serve    # desarrollo
+yarn build    # genera dist/
+```
+
+Servicios de Cloud Run (desde la carpeta de cada servicio):
+
+```bash
+gcloud run deploy imageservice --source . --region us-central1 --set-env-vars DB_PASS=<contraseña>
+gcloud run deploy gpuservice --source . --region us-central1
+```
+
+API Gateway:
+
+```bash
+gcloud api-gateway api-configs create <config> --api=<api> --openapi-spec=cloud_runs/api.yaml
+```
+
+Mock sin GPU (en una instancia con acceso a Pub/Sub y a la réplica):
+
+```bash
+cd gpu_mig/cpu_mock
+docker build -t cpu-mock .
+docker run -e DB_PASS=<contraseña> cpu-mock
+```
 
 ## Licencia
 
-El código propio está bajo la [licencia MIT](LICENSE). El código de StyleGAN2 en `gpu_mig/original_code/api/dnnlib` es de
-NVIDIA, bajo una licencia de uso no comercial.
-
----
-
-## Face generator app (README original)
-Face generator project using StyleGAN2. This is a continuation of another project that already
-implements an API and Webapp to generate random faces using StyleGAN2.
-This particular project aims to find directions in the latent space of the StyleGAN2 network
-to allow morphing of generated faces.
-
-## Setup
-### 0. SSH connection
-In order to connect to the server at ITBA, we need to configure a `ProxyJump` as it's private and only
-available through another publicly disclosed server. This internal server is running Linux 18.04LTS with 
-an NVIDIA Quadro RTX 8000.
-
-```
-#~/.ssh/config
-
-Host pampero
-    Hostname pampero.it.itba.edu.ar
-    User <USER>
-Host quadro
-    Hostname quadro-deepmind.it.itba.edu.ar
-    ProxyJump pampero
-    User <USER>
-    ForwardX11 yes
-    Compression yes
-```
-
-This way, when executing `ssh quadro` a connection to this internal server will be made.
-
-### 1. CUDA and CUDNN (non root)
-This project uses `tensorflow-gpu==1.14`, which depends on `CUDA v10.0` and `CUDNN v7.4`, which are needed to execute code
-on NVIDIA's GPUs. For more information about the compatible CUDA and CUDNN versions for each version of tensorflow, please
-have a look [here](https://www.tensorflow.org/install/source#gpu).
-
-#### CUDA v10.0
-1. Head to the [CUDA v10.0 download page at NVIDIA](https://developer.nvidia.com/cuda-10.0-download-archive) from your local browser. If it isn't available, you can search it [here](https://developer.nvidia.com/cuda-toolkit-archive).
-2. Select the version options depending OS.
-3. Select the `runfile (local)` version. Copy the download link for `Base Installer` and download it in the destination machine running `wget <LINK>`.
-4. Give execution permission to the downloaded file `chmod +x <CUDA_INSTALLER>` and run it `./<CUDA_INSTALLER>`.
-5. Accept the `EULA` pressing `s` until reaching the end and type `accept`.
-6. Type `no` to **NOT** install graphics drivers bundled with CUDA.
-7. Type `yes` to install CUDA libraries, which is what we need. 
-8. You are going to be asked for an installation directory. If no one is provided, a system-wide location will be used which requires root access. To install it without root permissions, give it a directory inside your home. We will refer it to `<CUDA>`.
-9. Type `no` to **NOT** install CUDA samples, unless you want them.
-
-#### CUDNN v7.4.1 (CUDA v10.0)
-1. Head to the [CUDNN download page](https://developer.nvidia.com/rdp/cudnn-download) from your local browser.
-2. Login or signup as an NVIDIA Developer.
-3. Accept the EULA and go over to `Archived versions of CUDNN`.
-4. Search for `cuDNN v7.4.1, for CUDA 10.0` and click on it.
-5. Download `cuDNN Library for Linux`. As this link is authenticated, you need to download it using your browser and then upload it to the destination machine using, for example, `scp <LOCAL_INSTALLER_PATH> quadro:<CUDNN_INSTALLER>`.
-6. In your destination machine, extract the archive `tar -xvzf <CUDNN_INSTALLER>`. This will extract the libraries in a path we will call `<CUDNN>`.
-
-#### Link CUDA and CUDNN
-To finish up the installation, it's necessary to copy some files and add the libraries to different env vars to make them visible for other programs.
-```bash
-cp -P <CUDNN>/cuda/include/cudnn.h <CUDA>/include/
-cp -P <CUDNN>/cuda/lib64/libcudnn* <CUDA>/lib64
-chmod a+r <CUDA>/include/cudnn.h <CUDA>/lib64/libcudnn*
-```
-
-Also you need to include this paths to your global variables. You can do this by adding this lines at the end of your `~/.bashrc`
-```
-export PATH=<CUDA>/bin:$PATH
-export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:<CUDA>/lib64/
-```
-
-After this, you will have to run `source ~/.bashrc`
-
-### 2. Webapp and API
-Follow the setup sections of each of these:
-
-- [Webapp](./webapp/README.md#Setup).
-- [API](./api/README.md#Setup).
-
-### 3. Test
-```python
-# Inside python terminal
-
-from tensorflow.python.client import device_lib
-print(device_lib.list_local_devices())
-```
-
-**NOTE**: Some warnings may appear, discard them.
-
-Search for somthing named `GPU` (don't get confused with `XLA_GPU`, they are two different things). If it appears then you are ready to go!
-
-## Run
-Follow the Run sections of each of these:
-
-- [Webapp](./webapp/README.md#Run)
-- [API](./api/README.md#Run).
-
-It may be useful to set a SOCKS5 proxy to redirect traffic to the server. To do this, run
-```bash
-ssh -ND7070 quadro
-```
-
-This will create a SOCKS5 proxy listening on the local port `7070` (`<WEBAPP_PORT>`from now on).
-
-- Fire up Firefox and configure it to redirect traffic to this proxy. 
-- Open a new tab and go to `0.0.0.0:<API_PORT>/hello`. You should see a response from the API if everything is working correctly.
-- Open a new tab and go to `localhost:<WEBAPP_PORT>`. You should see the home page if everything is working correctly.
-
-**NOTE**: `0.0.0.0` will redirect the traffic to the SOCKS5 proxy. `localhost` or `127.0.0.1` will connect to the local computer where the browser is running.
+El código propio está bajo la [licencia MIT](LICENSE). El código de StyleGAN2 en `gpu_mig/original_code/api/dnnlib` y
+`gpu_mig/original_code/api/src/stylegan2` es de NVIDIA, bajo la Nvidia Source Code License-NC (uso no comercial).

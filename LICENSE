@@ -22,6 +22,6 @@ SOFTWARE.
 
 ---
 
-This license does not cover gpu_mig/original_code/api/dnnlib and the StyleGAN2
-code it comes with, which are NVIDIA's and under the Nvidia Source Code
+This license does not cover gpu_mig/original_code/api/dnnlib and
+gpu_mig/original_code/api/src/stylegan2 (the StyleGAN2 code), which are NVIDIA's and under the Nvidia Source Code
 License-NC (non-commercial use only).
