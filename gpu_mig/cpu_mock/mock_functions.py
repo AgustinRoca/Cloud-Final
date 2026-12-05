@@ -27,8 +27,8 @@ def generate_random_faces(amount):
     return imgs_bytes, zs
 
 def generate_transition(db, id1, id2, amount):
-    img1 = search_by_id(db, id1)
-    img2 = search_by_id(db, id2)
+    img1 = get_image(db, id1)
+    img2 = get_image(db, id2)
     imgs_bytes = [img1]
     zs = [0]
     img, zetas = generate_random_faces(amount - 1)
@@ -45,12 +45,12 @@ def base64_to_latent(base64str):
     return base64str, 0
 
 def change_features(db, id1, features_dict):
-    img1 = search_by_id(db, id1)
+    img1 = get_image(db, id1)
     return img1, id1
 
 def mix_styles(db, id1, id2):
-    img1 = search_by_id(db, id1)
-    img2 = search_by_id(db, id2)    
+    img1 = get_image(db, id1)
+    img2 = get_image(db, id2)
     return [img1, img2], [id1, id2]
 
 def Image_to_bytes(img):
@@ -62,6 +62,16 @@ def Image_to_bytes(img):
 
 def init_connection_pool_replica() -> sqlalchemy.engine.base.Engine:
     return connect_replica()
+
+class ImageNotFound(Exception):
+    def __init__(self, id):
+        super().__init__(f'There is no image with ID {id}')
+
+def get_image(db, id):
+    img_bytes = search_by_id(db, id)
+    if img_bytes is None:
+        raise ImageNotFound(id)
+    return img_bytes
 
 def search_by_id(db, id):
     stmt = sqlalchemy.text(
