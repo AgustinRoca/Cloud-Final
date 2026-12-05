@@ -15,6 +15,35 @@ jobs:
           python-version: "3.10"
       - name: Byte-compile the Cloud Run services and the CPU mock
         run: python -m compileall -q cloud_runs gpu_mig/cpu_mock
+      - name: Install the services' requirements
+        run: >-
+          pip install pytest
+          -r cloud_runs/gpu_service/requirements.txt
+          -r cloud_runs/image_service/requirements.txt
+          -r gpu_mig/cpu_mock/requirements.txt
+      - name: Test the services with a fake Pub/Sub and SQLite
+        run: pytest -q tests
+
+  docker:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - path: cloud_runs/gpu_service
+            module: main
+          - path: cloud_runs/image_service
+            module: main
+          - path: gpu_mig/cpu_mock
+            module: compute_engine_poll
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -t service ${{ matrix.path }}
+      # Neither needs to exist: importing creates the Pub/Sub clients and database pools without connecting
+      - name: Import the service inside the image
+        run: >-
+          docker run --rm -e PUBSUB_EMULATOR_HOST=localhost:8085 -e DB_PASS=test service
+          python -c "import ${{ matrix.module }}"
 
   webapp:
     runs-on: ubuntu-latest
