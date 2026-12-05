@@ -239,10 +239,10 @@
 
 <script>
     import axios from 'axios'
+    import loading from '../mixins/loading'
     export default {
+        mixins: [loading],
         data: () => ({
-        refCount: 0,
-        isLoading: false,
         valid: false,
         ageAmount: 0,
         eyeDistanceAmount: 0,
@@ -295,37 +295,8 @@
                     headers: { "Content-Type": "multipart/form-data" },
                 }).then((response) => {
                     this.$emit('generated', response.data.img_bytes, response.data.z)
-                }).catch((e) => {
-                    alert('Error')
-                    console.log(e)
-                })
+                }).catch(this.showError)
             },
-            setLoading(isLoading) {
-                if (isLoading) {
-                    this.refCount++;
-                    this.isLoading = true;
-                } else if (this.refCount > 0) {
-                    this.refCount--;
-                    this.isLoading = (this.refCount > 0);
-                }
-            }
-        },
-        created() {
-            axios.interceptors.request.use((config) => {
-                this.setLoading(true);
-                return config;
-            }, (error) => {
-                this.setLoading(false);
-                return Promise.reject(error);
-            });
-
-            axios.interceptors.response.use((response) => {
-                this.setLoading(false);
-                return response;
-            }, (error) => {
-                this.setLoading(false);
-                return Promise.reject(error);
-            });
         }
     }
 </script>

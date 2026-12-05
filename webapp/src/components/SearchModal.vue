@@ -64,8 +64,15 @@ export default {
         },
     },
     watch: {
-        showModal(newValue, oldValue) {
+        showModal(newValue) {
             this.show = newValue
+        },
+        show(newValue) {
+            // Clicking outside the dialog or pressing Esc only closes it here: tell the parent, as the
+            // Close button does, or it keeps showModal true and the next result never opens the dialog
+            if (!newValue && this.showModal) {
+                this.closeModal()
+            }
         }
     }
 }
